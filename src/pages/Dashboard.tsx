@@ -2,11 +2,14 @@ import MetricCard from "@/components/MetricCard";
 import RevenueChart from "@/components/RevenueChart";
 import SessionsChart from "@/components/SessionsChart";
 import ActivityFeed from "@/components/ActivityFeed";
-import { MOCK_METRICS, MOCK_ACTIVITY, generateChartData } from "@/lib/mock-data";
-import { useMemo } from "react";
+import { MetricCardSkeleton, ChartSkeleton } from "@/components/Skeleton";
+import { useMetrics } from "@/hooks/useMetrics";
+import { useChartData } from "@/hooks/useChartData";
+import { MOCK_ACTIVITY } from "@/lib/mock-data";
 
 export default function Dashboard() {
-  const chartData = useMemo(() => generateChartData(30), []);
+  const { data: metrics, isLoading: metricsLoading } = useMetrics();
+  const { data: chartData, isLoading: chartLoading } = useChartData(30);
 
   return (
     <div className="space-y-6">
@@ -16,21 +19,23 @@ export default function Dashboard() {
       </div>
 
       <div className="grid grid-cols-4 gap-4">
-        {MOCK_METRICS.map((m) => (
-          <MetricCard key={m.id} metric={m} />
-        ))}
+        {metricsLoading
+          ? Array.from({ length: 4 }, (_, i) => <MetricCardSkeleton key={i} />)
+          : metrics?.map((m) => <MetricCard key={m.id} metric={m} />)}
       </div>
 
       <div className="grid grid-cols-3 gap-4">
         <div className="col-span-2">
-          <RevenueChart data={chartData} />
+          {chartLoading ? <ChartSkeleton /> : chartData && <RevenueChart data={chartData} />}
         </div>
-        <SessionsChart data={chartData} />
+        {chartLoading ? <ChartSkeleton /> : chartData && <SessionsChart data={chartData} />}
       </div>
 
       <div className="grid grid-cols-3 gap-4">
         <div className="col-span-2">
-          <ConversionTable data={chartData.slice(-7)} />
+          {chartData && (
+            <ConversionTable data={chartData.slice(-7)} />
+          )}
         </div>
         <ActivityFeed activities={MOCK_ACTIVITY} />
       </div>
@@ -41,7 +46,7 @@ export default function Dashboard() {
 function ConversionTable({ data }: { data: { date: string; conversions: number; sessions: number }[] }) {
   return (
     <div className="bg-white rounded-xl border border-gray-200 p-5">
-      <h3 className="text-sm font-semibold text-gray-700 mb-4">Last 7 Days Conversions</h3>
+      <h3 className="text-sm font-semibold text-gray-700 mb-4">Last 7 Days</h3>
       <table className="w-full text-sm">
         <thead>
           <tr className="text-left text-xs text-gray-500 uppercase tracking-wider border-b border-gray-100">
