@@ -1,6 +1,8 @@
 import { useState, useMemo } from "react";
 import { generateChartData } from "@/lib/mock-data";
 import RevenueChart from "@/components/RevenueChart";
+import ScatterPlot from "@/components/ScatterPlot";
+import KpiRadarChart from "@/components/RadarChart";
 import {
   AreaChart, Area, PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
@@ -8,9 +10,7 @@ import {
 
 const RANGES = [7, 14, 30, 90] as const;
 type Range = (typeof RANGES)[number];
-
 const PIE_COLORS = ["#3b82f6", "#818cf8", "#34d399", "#f59e0b"];
-
 const TRAFFIC_SOURCES = [
   { name: "Organic", value: 42 },
   { name: "Direct", value: 28 },
@@ -45,7 +45,7 @@ export default function Analytics() {
 
       <div className="grid grid-cols-2 gap-4">
         <div className="bg-white rounded-xl border border-gray-200 p-5">
-          <h3 className="text-sm font-semibold text-gray-700 mb-4">Sessions (area)</h3>
+          <h3 className="text-sm font-semibold text-gray-700 mb-4">Sessions</h3>
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={data} margin={{ top: 4, right: 12, bottom: 0, left: 0 }}>
               <defs>
@@ -69,9 +69,7 @@ export default function Analytics() {
             <ResponsiveContainer width={180} height={180}>
               <PieChart>
                 <Pie data={TRAFFIC_SOURCES} cx="50%" cy="50%" innerRadius={50} outerRadius={80} dataKey="value" paddingAngle={3}>
-                  {TRAFFIC_SOURCES.map((_, i) => (
-                    <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                  ))}
+                  {TRAFFIC_SOURCES.map((_, i) => <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />)}
                 </Pie>
                 <Tooltip formatter={(v) => `${v}%`} contentStyle={{ borderRadius: "8px" }} />
               </PieChart>
@@ -87,6 +85,11 @@ export default function Analytics() {
             </ul>
           </div>
         </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <ScatterPlot />
+        <KpiRadarChart />
       </div>
     </div>
   );
